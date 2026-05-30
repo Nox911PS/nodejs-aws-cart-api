@@ -10,5 +10,4 @@ new CartApiEdgeStack(app, 'CartApiEdgeStack', {
     account: process.env.CDK_ACCOUNT || process.env.CDK_DEFAULT_ACCOUNT,
     region: process.env.CDK_REGION || process.env.CDK_DEFAULT_REGION,
   },
-  stageName: process.env.STAGE_NAME,
 });

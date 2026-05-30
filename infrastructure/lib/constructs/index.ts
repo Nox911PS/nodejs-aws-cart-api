@@ -1,3 +1,1 @@
-export { CartApiConstruct } from './cart-api.construct';
-export { EdgeDistributionConstruct } from './edge-distribution.construct';
-
+export { CartApiConstruct } from './cart/cart-api.construct';

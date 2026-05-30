@@ -13,6 +13,7 @@
   "devDependencies": {
     "@types/jest": "^30",
     "@types/node": "^24.10.1",
+    "esbuild": "^0.27.0",
     "jest": "^30",
     "ts-jest": "^29",
     "aws-cdk": "2.1117.0",

@@ -4,9 +4,12 @@ This CDK app is created in a separate directory from the NestJS API and follows 
 
 - `lib/stacks/cart-api-edge-stack.ts` - top-level stack composition.
 - `lib/stacks/index.ts` - stack barrel exports.
-- `lib/constructs/cart-api.construct.ts` - API Gateway HTTP API + Lambda origin.
-- `lib/constructs/edge-distribution.construct.ts` - CloudFront distribution in front of the API.
+- `lib/constructs/cart/cart-api.construct.ts` - API Gateway REST API + `NodejsFunction` for Nest.
+- `lib/constructs/cart/lambdas/*` - Lambda definition(s).
+- `lib/constructs/cart/resources/*` - API Gateway resource wiring.
 - `lib/constructs/index.ts` - construct barrel exports.
+
+Nest Lambda entrypoint: `src/lambda.ts`.
 
 ## Commands
 
@@ -27,9 +30,7 @@ npx cdk deploy
 ## Environment variables
 
 - `CDK_ACCOUNT` and `CDK_REGION` (optional, fallback to `CDK_DEFAULT_ACCOUNT` / `CDK_DEFAULT_REGION`)
-- `STAGE_NAME` (optional, defaults to `dev`)
 
 ## Notes
 
-- Current Lambda handler is a lightweight placeholder under `lambda/cart-api-origin/index.js`.
-- You can replace that handler with a real integration to the NestJS API when ready.
+- Lambda handler is `src/lambda.ts` and uses `serverless-http` with Nest `ExpressAdapter`.
