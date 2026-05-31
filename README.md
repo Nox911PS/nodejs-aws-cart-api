@@ -21,6 +21,24 @@ npm run start:dev
 npm run start:prod
 ```
 
+## Infrastructure helpers
+
+From the repository root you can use these convenience scripts:
+
+```bash
+npm run deploy:build
+npm run deploy:check
+npm run infra:diff
+npm run infra:bootstrap
+npm run deploy
+```
+
+- `deploy:build` - builds the Nest app and the CDK app.
+- `deploy:check` - runs app build/tests plus infra build/tests/synth.
+- `infra:diff` - shows the CloudFormation changes before deploy.
+- `infra:bootstrap` - bootstraps CDK in the target AWS account/region.
+- `deploy` - runs deploy build and then `cdk deploy` from `infrastructure/`.
+
 
 ## Test
 
