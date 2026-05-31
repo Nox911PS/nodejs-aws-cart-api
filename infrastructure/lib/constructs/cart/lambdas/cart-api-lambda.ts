@@ -7,10 +7,10 @@ import { Construct } from 'constructs';
 export class CartApiLambda extends lambdaNodejs.NodejsFunction {
   constructor(scope: Construct, id: string) {
     super(scope, id, {
-      runtime: lambda.Runtime.NODEJS_24_X,
+      runtime: lambda.Runtime.NODEJS_20_X,
       entry: path.join(__dirname, '../../../../../src/lambda.ts'),
       handler: 'handler',
-      timeout: Duration.seconds(10),
+      timeout: Duration.seconds(30),
       memorySize: 512,
       depsLockFilePath: path.join(
         __dirname,

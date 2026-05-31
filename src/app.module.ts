@@ -8,8 +8,13 @@ import { OrderModule } from './order/order.module';
 import { ConfigModule } from '@nestjs/config';
 
 @Module({
-  imports: [AuthModule, CartModule, OrderModule, ConfigModule.forRoot()],
+  imports: [
+    ConfigModule.forRoot(),
+    AuthModule,
+    CartModule,
+    OrderModule,
+  ],
   controllers: [AppController],
-  providers: [],
+  exports: [AuthModule, CartModule, OrderModule],
 })
 export class AppModule {}
