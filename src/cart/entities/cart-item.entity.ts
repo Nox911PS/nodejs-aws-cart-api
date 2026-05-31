@@ -1,0 +1,39 @@
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  ManyToOne,
+  CreateDateColumn,
+  UpdateDateColumn,
+  Index,
+} from 'typeorm';
+import { CartEntity } from './cart.entity';
+
+@Entity('cart_items')
+@Index(['cartId', 'productId'], { unique: true })
+export class CartItemEntity {
+  @PrimaryGeneratedColumn('uuid')
+  id: string;
+
+  @Column('uuid', { nullable: false })
+  cartId: string;
+
+  @Column('uuid', { nullable: false })
+  productId: string;
+
+  @Column('int', { default: 1 })
+  count: number;
+
+  @ManyToOne(() => CartEntity, (cart) => cart.items, {
+    onDelete: 'CASCADE',
+    onUpdate: 'CASCADE',
+  })
+  cart: CartEntity;
+
+  @CreateDateColumn()
+  createdAt: Date;
+
+  @UpdateDateColumn()
+  updatedAt: Date;
+}
+
