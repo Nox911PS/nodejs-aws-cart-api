@@ -24,6 +24,11 @@ export class RdsConstruct extends Construct {
     const vpcConstruct = new RdsVpcConstruct(this, 'VpcConstruct');
     this.vpc = vpcConstruct.vpc;
 
+    // Add VPC Endpoint for Secrets Manager so Lambda in VPC can access it
+    this.vpc.addInterfaceEndpoint('SecretsManagerEndpoint', {
+      service: ec2.InterfaceVpcEndpointAwsService.SECRETS_MANAGER,
+    });
+
     // Create credentials
     const credentialsConstruct = new RdsCredentialsConstruct(this, 'CredentialsConstruct');
     this.dbCredentialsSecret = credentialsConstruct.secret;

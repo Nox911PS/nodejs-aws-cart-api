@@ -53,10 +53,16 @@ export class DatabaseConfigService implements TypeOrmOptionsFactory {
 
           dbUsername = parsedSecret.username || dbUsername;
           dbPassword = parsedSecret.password || '';
+
+          console.log(
+            `Successfully fetched credentials from Secrets Manager - User: ${dbUsername}`,
+          );
+        } else {
+          console.error('Secret returned but SecretString is empty or missing');
         }
       } catch (error) {
         console.error(
-          'Failed to fetch DB credentials from Secrets Manager',
+          'Failed to fetch DB credentials from Secrets Manager:',
           error,
         );
         throw new Error('Cannot retrieve database credentials');
