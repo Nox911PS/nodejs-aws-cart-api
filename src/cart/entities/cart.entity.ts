@@ -18,7 +18,7 @@ export class CartEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column('uuid', { nullable: false })
+  @Column('uuid', { name: 'user_id', nullable: false })
   userId: string;
 
   @Column({

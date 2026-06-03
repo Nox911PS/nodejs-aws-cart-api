@@ -15,10 +15,10 @@ export class CartItemEntity {
   @PrimaryGeneratedColumn('uuid')
   id: string;
 
-  @Column('uuid', { nullable: false })
+  @Column('uuid', { name: 'cart_id', nullable: false })
   cartId: string;
 
-  @Column('uuid', { nullable: false })
+  @Column('uuid', { name: 'product_id', nullable: false })
   productId: string;
 
   @Column('int', { default: 1 })

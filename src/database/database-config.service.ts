@@ -78,7 +78,7 @@ export class DatabaseConfigService implements TypeOrmOptionsFactory {
       database: dbName,
       entities: [CartEntity, CartItemEntity],
       // Disable schema sync in Lambda
-      synchronize: isLambda ? false : true,
+      synchronize: !isLambda,
       logging: !isLambda, // Enable logging in non-Lambda environments
       maxQueryExecutionTime: 1000,
       ssl: dbHost
