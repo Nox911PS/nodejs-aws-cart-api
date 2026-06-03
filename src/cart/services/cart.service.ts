@@ -30,7 +30,10 @@ export class CartService {
         return this.mapEntityToCart(dbCart);
       }
     } catch (error) {
-      this.logger.warn(`Failed to fetch cart from database for user ${userId}`, error);
+      this.logger.warn(
+        `Failed to fetch cart from database for user ${userId}`,
+        error,
+      );
     }
 
     // Fallback to in-memory storage
@@ -52,7 +55,10 @@ export class CartService {
       this.logger.log(`Cart created in database for user ${userId}`);
       return this.mapEntityToCart(savedCart);
     } catch (error) {
-      this.logger.error(`Failed to create cart in database for user ${userId}`, error);
+      this.logger.error(
+        `Failed to create cart in database for user ${userId}`,
+        error,
+      );
 
       // Fallback: create in memory
       const userCart = {
@@ -120,7 +126,10 @@ export class CartService {
         return this.mapEntityToCart(updatedCart);
       }
     } catch (error) {
-      this.logger.error(`Failed to update cart in database for user ${userId}`, error);
+      this.logger.error(
+        `Failed to update cart in database for user ${userId}`,
+        error,
+      );
     }
 
     // Fallback: update in memory
@@ -145,7 +154,10 @@ export class CartService {
       await this.cartRepository.delete({ userId });
       this.logger.log(`Cart deleted from database for user ${userId}`);
     } catch (error) {
-      this.logger.error(`Failed to delete cart from database for user ${userId}`, error);
+      this.logger.error(
+        `Failed to delete cart from database for user ${userId}`,
+        error,
+      );
     }
 
     // Fallback: remove from memory
@@ -153,13 +165,15 @@ export class CartService {
   }
 
   private mapEntityToCart(entity: CartEntity): Cart {
-    const timestamp = Date.now();
     return {
       id: entity.id,
       user_id: entity.userId,
-      created_at: timestamp,
-      updated_at: timestamp,
-      status: entity.status === CartStatus.OPEN ? CartStatuses.OPEN : CartStatuses.ORDERED,
+      created_at: entity.createdAt.getTime(),
+      updated_at: entity.updatedAt.getTime(),
+      status:
+        entity.status === CartStatus.OPEN
+          ? CartStatuses.OPEN
+          : CartStatuses.ORDERED,
       items: entity.items
         ? entity.items.map((item) => ({
             product: {
@@ -174,4 +188,3 @@ export class CartService {
     };
   }
 }
-
