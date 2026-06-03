@@ -29,6 +29,18 @@ export class CartApiConstruct extends Construct {
     this.api = new apigateway.RestApi(this, 'NestApi', {
       restApiName: 'Nest Service',
       description: 'This service serves a Nest.js application.',
+      defaultCorsPreflightOptions: {
+        allowOrigins: apigateway.Cors.ALL_ORIGINS,
+        allowMethods: apigateway.Cors.ALL_METHODS,
+        allowHeaders: [
+          'Content-Type',
+          'Authorization',
+          'X-Amz-Date',
+          'X-Api-Key',
+          'X-Amz-Security-Token',
+        ],
+        allowCredentials: true,
+      },
     });
 
     new CartApiProxyResource(this, 'CartApiProxyResource', {
