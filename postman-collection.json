@@ -85,315 +85,237 @@
           "response": []
         },
         {
-          "name": "Login",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/auth/login",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "auth",
-                "login"
-              ]
-            },
-            "description": "Login and get JWT token. Copy the token from response and set it in the auth_token variable."
-          },
-          "response": []
-        }
+           "name": "Login",
+           "event": [
+             {
+               "listen": "test",
+               "script": {
+                 "exec": [
+                   "// Extract token from response and set it in auth_token variable",
+                   "var jsonData = pm.response.json();",
+                   "if (jsonData.access_token) {",
+                   "  pm.environment.set('auth_token', jsonData.access_token);",
+                   "  console.log('Token set to: ' + jsonData.access_token);",
+                   "}"
+                 ]
+               }
+             }
+           ],
+           "request": {
+             "method": "POST",
+             "header": [
+               {
+                 "key": "Content-Type",
+                 "value": "application/json",
+                 "type": "text"
+               }
+             ],
+             "body": {
+               "mode": "raw",
+               "raw": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}"
+             },
+             "url": {
+               "raw": "{{base_url}}/api/auth/login",
+               "host": [
+                 "{{base_url}}"
+               ],
+               "path": [
+                 "api",
+                 "auth",
+                 "login"
+               ]
+             },
+             "description": "Login and get Basic auth token. The token is automatically extracted and saved to auth_token variable. Response format: {\"token_type\": \"Basic\", \"access_token\": \"base64(username:password)\"}"
+           },
+           "response": []
+         }
       ]
     },
     {
       "name": "User Profile",
       "item": [
         {
-          "name": "Get Profile (Protected)",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/profile",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "profile"
-              ]
-            },
-            "description": "Get current user profile. Requires JWT token in Authorization header."
-          },
-          "response": []
-        }
+           "name": "Get Profile (Protected)",
+           "request": {
+             "method": "GET",
+             "header": [
+               {
+                 "key": "Authorization",
+                 "value": "Basic {{auth_token}}",
+                 "type": "text"
+               }
+             ],
+             "url": {
+               "raw": "{{base_url}}/api/profile",
+               "host": [
+                 "{{base_url}}"
+               ],
+               "path": [
+                 "api",
+                 "profile"
+               ]
+             },
+             "description": "Get current user profile. Requires Basic auth token from login endpoint."
+           },
+           "response": []
+         }
       ]
     },
-    {
-      "name": "Cart Operations",
-      "item": [
-        {
-          "name": "Get Cart",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/cart",
-              "host": [
-                "{{base_url}}"
+     {
+       "name": "Cart Operations",
+       "item": [
+          {
+            "name": "Get Cart",
+            "request": {
+              "method": "GET",
+              "header": [
+                {
+                  "key": "Authorization",
+                  "value": "Basic {{auth_token}}",
+                  "type": "text"
+                }
               ],
-              "path": [
-                "api",
-                "cart"
-              ]
-            },
-            "description": "Get user's shopping cart."
-          },
-          "response": []
-        },
-        {
-          "name": "Add to Cart",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
+              "url": {
+                "raw": "{{base_url}}/api/profile/cart",
+                "host": [
+                  "{{base_url}}"
+                ],
+                "path": [
+                  "api",
+                  "profile",
+                  "cart"
+                ]
               },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"productId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"quantity\": 2\n}"
+              "description": "Get user's shopping cart."
             },
-            "url": {
-              "raw": "{{base_url}}/api/cart",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "cart"
-              ]
-            },
-            "description": "Add a product to the cart."
+            "response": []
           },
-          "response": []
-        },
-        {
-          "name": "Update Cart Item",
-          "request": {
-            "method": "PUT",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"productId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"quantity\": 5\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/cart",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "cart"
-              ]
-            },
-            "description": "Update quantity of an item in the cart."
-          },
-          "response": []
-        },
-        {
-          "name": "Remove from Cart",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"productId\": \"123e4567-e89b-12d3-a456-426614174000\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/cart",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "cart"
-              ]
-            },
-            "description": "Remove a product from the cart."
-          },
-          "response": []
-        },
-        {
-          "name": "Clear Cart",
-          "request": {
-            "method": "DELETE",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/cart/clear",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "cart",
-                "clear"
-              ]
-            },
-            "description": "Clear entire shopping cart."
-          },
-          "response": []
-        }
-      ]
-    },
-    {
-      "name": "Orders",
-      "item": [
-        {
-          "name": "Create Order from Cart",
-          "request": {
-            "method": "POST",
-            "header": [
-              {
-                "key": "Content-Type",
-                "value": "application/json",
-                "type": "text"
-              },
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "body": {
-              "mode": "raw",
-              "raw": "{\n  \"address\": \"123 Main St, City, State 12345\",\n  \"paymentInfo\": \"Visa ending in 4242\"\n}"
-            },
-            "url": {
-              "raw": "{{base_url}}/api/order",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "order"
-              ]
-            },
-            "description": "Create an order from the contents of the shopping cart."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Orders",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/order",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "order"
-              ]
-            },
-            "description": "Get list of user's orders."
-          },
-          "response": []
-        },
-        {
-          "name": "Get Order by ID",
-          "request": {
-            "method": "GET",
-            "header": [
-              {
-                "key": "Authorization",
-                "value": "Bearer {{auth_token}}",
-                "type": "text"
-              }
-            ],
-            "url": {
-              "raw": "{{base_url}}/api/order/REPLACE_WITH_ORDER_ID",
-              "host": [
-                "{{base_url}}"
-              ],
-              "path": [
-                "api",
-                "order",
-                "REPLACE_WITH_ORDER_ID"
-              ]
-            },
-            "description": "Get specific order details by ID."
-          },
-          "response": []
-        }
-      ]
-    }
+         {
+           "name": "Update Cart Item",
+           "request": {
+             "method": "PUT",
+             "header": [
+               {
+                 "key": "Content-Type",
+                 "value": "application/json",
+                 "type": "text"
+               },
+               {
+                 "key": "Authorization",
+                 "value": "Basic {{auth_token}}",
+                 "type": "text"
+               }
+             ],
+             "body": {
+               "mode": "raw",
+               "raw": "{\n  \"productId\": \"123e4567-e89b-12d3-a456-426614174000\",\n  \"count\": 5\n}"
+             },
+             "url": {
+               "raw": "{{base_url}}/api/profile/cart",
+               "host": [
+                 "{{base_url}}"
+               ],
+               "path": [
+                 "api",
+                 "profile",
+                 "cart"
+               ]
+             },
+             "description": "Update quantity of an item in the cart."
+           },
+           "response": []
+         },
+         {
+           "name": "Clear Cart",
+           "request": {
+             "method": "DELETE",
+             "header": [
+               {
+                 "key": "Authorization",
+                 "value": "Basic {{auth_token}}",
+                 "type": "text"
+               }
+             ],
+             "url": {
+               "raw": "{{base_url}}/api/profile/cart",
+               "host": [
+                 "{{base_url}}"
+               ],
+               "path": [
+                 "api",
+                 "profile",
+                 "cart"
+               ]
+             },
+             "description": "Clear entire shopping cart."
+           },
+           "response": []
+         },
+         {
+           "name": "Checkout",
+           "request": {
+             "method": "PUT",
+             "header": [
+               {
+                 "key": "Content-Type",
+                 "value": "application/json",
+                 "type": "text"
+               },
+               {
+                 "key": "Authorization",
+                 "value": "Basic {{auth_token}}",
+                 "type": "text"
+               }
+             ],
+             "body": {
+               "mode": "raw",
+               "raw": "{\n  \"address\": \"123 Main St, City, State 12345\"\n}"
+             },
+             "url": {
+               "raw": "{{base_url}}/api/profile/cart/order",
+               "host": [
+                 "{{base_url}}"
+               ],
+               "path": [
+                 "api",
+                 "profile",
+                 "cart",
+                 "order"
+               ]
+             },
+             "description": "Create an order from the contents of the shopping cart."
+           },
+           "response": []
+         },
+         {
+           "name": "Get Orders",
+           "request": {
+             "method": "GET",
+             "header": [
+               {
+                 "key": "Authorization",
+                 "value": "Basic {{auth_token}}",
+                 "type": "text"
+               }
+             ],
+             "url": {
+               "raw": "{{base_url}}/api/profile/cart/order",
+               "host": [
+                 "{{base_url}}"
+               ],
+               "path": [
+                 "api",
+                 "profile",
+                 "cart",
+                 "order"
+               ]
+             },
+             "description": "Get list of user's orders."
+           },
+           "response": []
+         }
+        ]
+      }
   ]
 }
 

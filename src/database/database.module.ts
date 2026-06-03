@@ -6,10 +6,7 @@ import { CartEntity, CartItemEntity } from '../cart/entities';
 @Module({
   imports: [
     TypeOrmModule.forRootAsync({
-      useFactory: async (configService: DatabaseConfigService) => {
-        return configService.getTypeOrmConfig();
-      },
-      inject: [DatabaseConfigService],
+      useClass: DatabaseConfigService,
     }),
     TypeOrmModule.forFeature([CartEntity, CartItemEntity]),
   ],
@@ -17,4 +14,3 @@ import { CartEntity, CartItemEntity } from '../cart/entities';
   exports: [DatabaseConfigService, TypeOrmModule],
 })
 export class DatabaseModule {}
-

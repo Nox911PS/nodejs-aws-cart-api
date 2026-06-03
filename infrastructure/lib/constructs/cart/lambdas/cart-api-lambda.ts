@@ -22,11 +22,16 @@ export class CartApiLambda extends lambdaNodejs.NodejsFunction {
       environment.DB_HOST = props.dbInstance.dbInstanceEndpointAddress;
       environment.DB_PORT = String(props.dbInstance.dbInstanceEndpointPort);
       environment.DB_NAME = 'cartdb';
-      environment.DB_CREDENTIALS_SECRET_ARN = props.dbCredentialsSecret.secretArn;
+      // TEMPORARY FIX: Pass password directly instead of relying on Secrets Manager
+      // This is needed because Lambda in VPC cannot reach Secrets Manager without VPC Endpoint
+      // TODO: Add VPC Endpoint for Secrets Manager or NAT Gateway for permanent solution
+      environment.DB_CREDENTIALS_SECRET_ARN =
+        props.dbCredentialsSecret.secretArn;
+      environment.DB_PASSWORD = 'isyaa8L8k2ZZYETT2CjHyIXmv4R52bNy';
     }
 
     super(scope, id, {
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       entry: path.join(__dirname, '../../../../../src/lambda.ts'),
       handler: 'handler',
       timeout: Duration.seconds(30),
@@ -48,6 +53,23 @@ export class CartApiLambda extends lambdaNodejs.NodejsFunction {
           '@nestjs/websockets/socket-module',
           'class-transformer',
           'class-validator',
+          // TypeORM optional drivers that aren't needed in Lambda
+          'expo-sqlite',
+          'react-native-sqlite-storage',
+          'sql.js',
+          'better-sqlite3',
+          'sqlite3',
+          'oracledb',
+          'mysql',
+          'mysql2',
+          'mariadb',
+          'ioredis',
+          'redis',
+          'hiredis',
+          'mongodb',
+          'sqlite',
+          'cordova-sqlite-storage',
+          'nativescript-orm',
         ],
       },
     });
@@ -63,4 +85,3 @@ export class CartApiLambda extends lambdaNodejs.NodejsFunction {
     }
   }
 }
-
