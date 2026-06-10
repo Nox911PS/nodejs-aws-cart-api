@@ -88,6 +88,11 @@ export class CartService {
   async updateByUserId(userId: string, payload: PutCartPayload): Promise<Cart> {
     const userCart = await this.findOrCreateByUserId(userId);
 
+    // Ensure userCart is valid
+    if (!userCart) {
+      throw new Error(`Failed to get or create cart for user ${userId}`);
+    }
+
     try {
       // Update in database
       const cart = await this.cartRepository.findOne({
@@ -97,7 +102,7 @@ export class CartService {
 
       if (cart) {
         const existingItem = cart.items.find(
-          (item) => item.productId === payload.product.id,
+          (item) => item.productId === payload.product?.id,
         );
 
         if (payload.count === 0 && existingItem) {
@@ -112,7 +117,7 @@ export class CartService {
           const cartItem = this.cartItemRepository.create({
             cart,
             cartId: cart.id,
-            productId: payload.product.id,
+            productId: payload.product?.id,
             count: payload.count,
           });
           await this.cartItemRepository.save(cartItem);
@@ -123,7 +128,9 @@ export class CartService {
           relations: { items: true },
         });
 
-        return this.mapEntityToCart(updatedCart);
+        if (updatedCart) {
+          return this.mapEntityToCart(updatedCart);
+        }
       }
     } catch (error) {
       this.logger.error(
@@ -133,8 +140,17 @@ export class CartService {
     }
 
     // Fallback: update in memory
+    if (!userCart.items || !Array.isArray(userCart.items)) {
+      userCart.items = [];
+    }
+
+    if (!payload?.product?.id) {
+      this.logger.error(`Invalid payload: missing product.id`);
+      return userCart;
+    }
+
     const index = userCart.items.findIndex(
-      ({ product }) => product.id === payload.product.id,
+      ({ product }) => product?.id === payload.product.id,
     );
 
     if (index === -1) {
