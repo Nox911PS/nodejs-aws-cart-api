@@ -41,7 +41,7 @@ export class CartService {
   }
 
   async createByUserId(userId: string): Promise<Cart> {
-    const timestamp = Date.now();
+    const timestamp = new Date();
 
     try {
       // Create in database
@@ -101,6 +101,7 @@ export class CartService {
       });
 
       if (cart) {
+        let cartChanged = false;
         const existingItem = cart.items.find(
           (item) => item.productId === payload.product?.id,
         );
@@ -108,10 +109,12 @@ export class CartService {
         if (payload.count === 0 && existingItem) {
           // Remove item
           await this.cartItemRepository.remove(existingItem);
+          cartChanged = true;
         } else if (existingItem) {
           // Update item count
           existingItem.count = payload.count;
           await this.cartItemRepository.save(existingItem);
+          cartChanged = true;
         } else if (payload.count > 0) {
           // Add new item
           const cartItem = this.cartItemRepository.create({
@@ -121,6 +124,11 @@ export class CartService {
             count: payload.count,
           });
           await this.cartItemRepository.save(cartItem);
+          cartChanged = true;
+        }
+
+        if (cartChanged) {
+          await this.touchCart(cart);
         }
 
         const updatedCart = await this.cartRepository.findOne({
@@ -161,6 +169,8 @@ export class CartService {
       userCart.items[index] = payload;
     }
 
+    userCart.updated_at = new Date();
+
     return userCart;
   }
 
@@ -184,8 +194,8 @@ export class CartService {
     return {
       id: entity.id,
       user_id: entity.userId,
-      created_at: entity.createdAt.getTime(),
-      updated_at: entity.updatedAt.getTime(),
+      created_at: entity.createdAt,
+      updated_at: entity.updatedAt,
       status:
         entity.status === CartStatus.OPEN
           ? CartStatuses.OPEN
@@ -202,5 +212,15 @@ export class CartService {
           }))
         : [],
     };
+  }
+
+  private async touchCart(cart: CartEntity): Promise<void> {
+    await this.cartRepository.save(
+      this.cartRepository.create({
+        id: cart.id,
+        userId: cart.userId,
+        status: cart.status,
+      }),
+    );
   }
 }
