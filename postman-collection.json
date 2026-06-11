@@ -250,69 +250,6 @@
              "description": "Clear entire shopping cart."
            },
            "response": []
-         },
-         {
-           "name": "Checkout",
-           "request": {
-             "method": "PUT",
-             "header": [
-               {
-                 "key": "Content-Type",
-                 "value": "application/json",
-                 "type": "text"
-               },
-               {
-                 "key": "Authorization",
-                 "value": "Basic {{auth_token}}",
-                 "type": "text"
-               }
-             ],
-             "body": {
-               "mode": "raw",
-               "raw": "{\n  \"address\": \"123 Main St, City, State 12345\"\n}"
-             },
-             "url": {
-               "raw": "{{base_url}}/api/profile/cart/order",
-               "host": [
-                 "{{base_url}}"
-               ],
-               "path": [
-                 "api",
-                 "profile",
-                 "cart",
-                 "order"
-               ]
-             },
-             "description": "Create an order from the contents of the shopping cart."
-           },
-           "response": []
-         },
-         {
-           "name": "Get Orders",
-           "request": {
-             "method": "GET",
-             "header": [
-               {
-                 "key": "Authorization",
-                 "value": "Basic {{auth_token}}",
-                 "type": "text"
-               }
-             ],
-             "url": {
-               "raw": "{{base_url}}/api/profile/cart/order",
-               "host": [
-                 "{{base_url}}"
-               ],
-               "path": [
-                 "api",
-                 "profile",
-                 "cart",
-                 "order"
-               ]
-             },
-             "description": "Get list of user's orders."
-           },
-           "response": []
          }
         ]
       }
