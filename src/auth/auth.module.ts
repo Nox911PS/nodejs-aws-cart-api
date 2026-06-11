@@ -17,6 +17,6 @@ const { secret, expiresIn } = JWT_CONFIG;
     JwtModule.register({ secret, signOptions: { expiresIn } }),
   ],
   providers: [AuthService, JwtStrategy, LocalStrategy, BasicStrategy],
-  exports: [AuthService],
+  exports: [AuthService, JwtStrategy, LocalStrategy, BasicStrategy],
 })
 export class AuthModule {}

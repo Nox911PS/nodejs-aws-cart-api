@@ -12,9 +12,7 @@ async function bootstrap() {
 
   const port = configService.get('APP_PORT') || 4000;
 
-  app.enableCors({
-    origin: (req, callback) => callback(null, true),
-  });
+  app.enableCors();
   app.use(helmet());
 
   await app.listen(port, () => {
